@@ -20,7 +20,7 @@
    PICTURE: the working log itself — set rows, timer, charts — up top.
    COLOUR and TYPE: chalk ground, iron ink, plate red accent; Barlow Condensed numbers, Barlow text.
    LAYOUT: one 880px column, dark header band, bottom nav on phones. */
-:root{color-scheme:light dark;--bg:light-dark(#f3f2ee,#0f1012);--card:light-dark(#fff,#1a1c1f);--ink:light-dark(#141518,#ecebe6);--mute:light-dark(#686a6f,#9b9da2);--line:light-dark(#e1dfd8,#2b2e33);--soft:light-dark(#f7f6f2,#141518);--iron:#17191c;--red:#2563c9;--redsoft:light-dark(#fbe7e5,#3a1716);--good:light-dark(#1d7a49,#4cc38a);--goodsoft:light-dark(#e5f4ec,#14271d)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ee,#0f1012);--card:light-dark(#fff,#1a1c1f);--ink:light-dark(#141518,#ecebe6);--mute:light-dark(#686a6f,#9b9da2);--line:light-dark(#e1dfd8,#2b2e33);--soft:light-dark(#f7f6f2,#141518);--iron:#17191c;--red:#d9302a;--redsoft:light-dark(#fbe7e5,#3a1716);--good:light-dark(#1d7a49,#4cc38a);--goodsoft:light-dark(#e5f4ec,#14271d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -145,7 +145,7 @@ td,th{padding:8px 6px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:r
 </head>
 <body>
 <header class="top"><div class="topin">
- <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#2563c9"/><circle cx="15" cy="15" r="9.5" fill="none" stroke="#17191c" stroke-opacity=".35" stroke-width="2"/><circle cx="15" cy="15" r="3.2" fill="#17191c"/></svg>Iron Log</div>
+ <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#d9302a"/><circle cx="15" cy="15" r="9.5" fill="none" stroke="#17191c" stroke-opacity=".35" stroke-width="2"/><circle cx="15" cy="15" r="3.2" fill="#17191c"/></svg>Iron Log</div>
  <span class="sync" id="sync">Saved on this phone</span>
  <nav id="nav"></nav>
  <button class="icon" data-a="settings" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -160,17 +160,16 @@ td,th{padding:8px 6px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:r
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
-const LS='ironlog.wife.v1';
+const LS='ironlog.v1';
 const LIB=['Back Squat','Front Squat','Bench Press','Incline Bench Press','Incline Dumbbell Press','Dumbbell Bench Press','Overhead Press','Seated Dumbbell Press','Deadlift','Romanian Deadlift','Sumo Deadlift','Hip Thrust','Pull-up','Chin-up','Lat Pulldown','Barbell Row','Dumbbell Row','Seated Cable Row','Chest-Supported Row','Face Pull','Lateral Raise','Rear Delt Fly','Cable Fly','Dips','Push-up','Barbell Curl','Dumbbell Curl','Hammer Curl','Preacher Curl','Triceps Pushdown','Skull Crusher','Overhead Triceps Extension','Leg Press','Hack Squat','Bulgarian Split Squat','Walking Lunge','Leg Extension','Leg Curl','Standing Calf Raise','Seated Calf Raise','Shrug','Plank','Hanging Leg Raise','Cable Crunch'];
 const TPL={
-'Lower-Body Focus 4-day':[['Lower A',[['Hip Thrust',4,'8-12',120],['Back Squat',3,'6-10',150],['Romanian Deadlift',3,'8-10',120],['Leg Curl',3,'10-12',60],['Standing Calf Raise',3,'12-15',60]]],['Upper A',[['Lat Pulldown',3,'8-12',90],['Dumbbell Bench Press',3,'8-12',90],['Seated Cable Row',3,'10-12',90],['Lateral Raise',3,'12-15',60],['Triceps Pushdown',3,'10-12',60]]],['Lower B',[['Bulgarian Split Squat',3,'8-10',90],['Hip Thrust',3,'10-12',90],['Leg Press',3,'10-12',90],['Cable Kickback',3,'12-15',60],['Cable Crunch',3,'10-15',60]]],['Upper B',[['Seated Dumbbell Press',3,'8-12',90],['Chest-Supported Row',3,'8-12',90],['Pull-up',3,'5-8',120],['Dumbbell Curl',3,'10-12',60],['Plank',3,'30-60',60]]]],
 'Upper / Lower 5-day':[['Upper Body 1',[['Incline Chest Machine Press',3,'6-8',150],['Dumbbell Hammer Curl',3,'6-10',150],['Single Arm Cable Lateral Raise',2,'8-10',150],['Chest Fly Machine',2,'8-10',150],['Upper Back T-Bar Machine Row',2,'8-10',150],['Rope Triceps Pushdown',2,'8-10',150],['Preacher Curl Machine',3,'8-10',150]]],['Lower Body 1',[['Standing Calf Raise',3,'8-10',150],['Leg Press',3,'6-8',150],['Leg Extension',3,'8-10',150],['Leg Curl',3,'10-12',150]]],['Upper Body 2',[['Shoulder Press Machine',3,'8-10',150],['Chest Press Machine',2,'6-10',150],['Wide Grip Lat Pulldown',3,'8-10',150],['Cable Row',3,'6-10',150],['Reverse Pec Deck Fly',2,'8-10',150],['Seated Dumbbell Biceps Curl',3,'8-10',150],['Triceps Dips Machine',2,'8-10',150]]],['Lower Body 2',[['Hack Squat',3,'6-8',150],['Standing Calf Raise',3,'10-12',150],['Dumbbell Romanian Deadlift',3,'8-10',150],['Lying Leg Curl',2,'8-10',150],['Cable Crunch',2,'8-10',150]]],['Upper Body 3',[['One Arm Lat Pulldown',3,'8-12',150],['Horizontal Seated Machine Row',2,'8-10',150],['Dumbbell Lateral Raise',2,'8-15',150],['Incline Dumbbell Press',3,'8-10',150],['EZ Bar Biceps Curl',3,'8-10',150],['Dumbbell Shrug',2,'8-10',150],['Cable Overhead Triceps Extension',3,'8-10',150]]]],
 'Push / Pull / Legs':[['Push',[['Bench Press',4,'6-8',150],['Overhead Press',3,'8-10',120],['Incline Dumbbell Press',3,'8-12',90],['Lateral Raise',3,'12-15',60],['Triceps Pushdown',3,'10-12',60]]],['Pull',[['Deadlift',3,'4-6',180],['Pull-up',3,'6-10',120],['Barbell Row',3,'8-10',120],['Face Pull',3,'12-15',60],['Barbell Curl',3,'10-12',60]]],['Legs',[['Back Squat',4,'5-8',180],['Romanian Deadlift',3,'8-10',120],['Leg Press',3,'10-12',90],['Leg Curl',3,'10-12',60],['Standing Calf Raise',4,'12-15',60]]]],
 'Upper / Lower':[['Upper A',[['Bench Press',4,'5-8',150],['Barbell Row',4,'6-10',120],['Overhead Press',3,'8-10',120],['Lat Pulldown',3,'10-12',90],['Dumbbell Curl',3,'10-12',60]]],['Lower A',[['Back Squat',4,'5-8',180],['Romanian Deadlift',3,'8-10',120],['Leg Extension',3,'12-15',60],['Standing Calf Raise',4,'10-15',60]]],['Upper B',[['Incline Bench Press',4,'6-10',120],['Pull-up',4,'6-10',120],['Seated Dumbbell Press',3,'8-12',90],['Seated Cable Row',3,'10-12',90],['Triceps Pushdown',3,'10-12',60]]],['Lower B',[['Deadlift',3,'3-5',180],['Bulgarian Split Squat',3,'8-10',90],['Leg Curl',3,'10-12',60],['Hanging Leg Raise',3,'10-15',60]]]],
 'Full Body 3x':[['Day A',[['Back Squat',3,'5-8',180],['Bench Press',3,'5-8',150],['Barbell Row',3,'8-10',120],['Plank',3,'30-60',60]]],['Day B',[['Deadlift',3,'3-5',180],['Overhead Press',3,'6-10',120],['Pull-up',3,'6-10',120],['Walking Lunge',3,'10-12',90]]],['Day C',[['Front Squat',3,'6-8',150],['Incline Dumbbell Press',3,'8-12',90],['Lat Pulldown',3,'10-12',90],['Hip Thrust',3,'8-12',90]]]]
 };
 const mkProg=(name,tpl)=>({id:uid(),name,days:(TPL[tpl]||[['Day 1',[]]]).map(([dn,ex])=>({id:uid(),name:dn,ex:ex.map(([n,s,r,t])=>({id:uid(),name:n,sets:s,reps:r,rest:t,rir:tpl==='Upper / Lower 5-day'?'2-1':''}))}))});
-const fresh=()=>({v:1,updated:0,unit:'kg',programs:[],activeProgram:null,sessions:[],body:[],active:null,seedUL5:1,seedPlan1:1,plan:{},name:'',onboarded:0});
+const fresh=()=>{const p=mkProg('Upper / Lower 5-day','Upper / Lower 5-day');return{v:1,updated:0,unit:'kg',programs:[p],activeProgram:p.id,sessions:[],body:[],active:null,seedUL5:1}};
 function ensureSeed(){S.plan=S.plan||{};if(!S.seedPlan1){S.seedPlan1=1;const p0=S.programs.find(x=>x.name==='Upper / Lower 5-day');if(p0&&!S.plan['2026-11-25'])S.plan['2026-11-25']={id:p0.days[0].id,name:p0.days[0].name};save()}if(S.seedUL5)return;const p=mkProg('Upper / Lower 5-day','Upper / Lower 5-day');S.programs=S.programs.filter(x=>x.name!=='Push / Pull / Legs'||S.sessions.some(s=>s.programId===x.id));S.programs.unshift(p);S.activeProgram=p.id;S.seedUL5=1;S.plan['2026-11-25']={id:p.days[0].id,name:p.days[0].name};save()}
 let S=null;try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
 if(!S||!Array.isArray(S.programs))S=fresh();
@@ -370,10 +369,10 @@ function drawLine(s,pts,u,o={}){const avg=o.avg||[],goal=o.goal||null;const W=s.
  let g='';const nt=W<520?3:5;for(let k=0;k<nt;k++){const v=y0+(y1-y0)*k/(nt-1);g+=`<line class="gl" x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ct" x="${P.l-8}" y="${Y(v)+4}" text-anchor="end">${num(v)}</text>`}
  const d=pts.map((p,k)=>(k?'L':'M')+X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join('');
  const L=avg.length?avg[avg.length-1]:pts[pts.length-1];const da=avg.length?avg.map((p,k)=>(k?'L':'M')+X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join(''):'';
- s.innerHTML=`<defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2563c9" stop-opacity=".22"/><stop offset="1" stop-color="#2563c9" stop-opacity="0"/></linearGradient></defs>${g}
+ s.innerHTML=`<defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9302a" stop-opacity=".22"/><stop offset="1" stop-color="#d9302a" stop-opacity="0"/></linearGradient></defs>${g}
  ${goal?`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="var(--good)" stroke-width="2" stroke-dasharray="6 5"/>`:''}
- ${da?`<path d="${d}" fill="none" stroke="var(--mute)" stroke-width="1.2" stroke-opacity=".7"/>${pts.length<120?pts.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="2.5" fill="var(--mute)"/>`).join(''):''}<path d="${da}" fill="none" stroke="#2563c9" stroke-width="3" stroke-linejoin="round"/>`
- :`<path d="${d}L${X(pts[pts.length-1].x)},${H-P.b}L${X(pts[0].x)},${H-P.b}Z" fill="url(#ga)"/><path d="${d}" fill="none" stroke="#2563c9" stroke-width="2.5" stroke-linejoin="round"/>${pts.length<40?pts.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3" fill="#2563c9"/>`).join(''):''}`}<circle cx="${X(L.x)}" cy="${Y(L.y)}" r="5.5" fill="#2563c9" stroke="var(--card)" stroke-width="2"/>
+ ${da?`<path d="${d}" fill="none" stroke="var(--mute)" stroke-width="1.2" stroke-opacity=".7"/>${pts.length<120?pts.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="2.5" fill="var(--mute)"/>`).join(''):''}<path d="${da}" fill="none" stroke="#d9302a" stroke-width="3" stroke-linejoin="round"/>`
+ :`<path d="${d}L${X(pts[pts.length-1].x)},${H-P.b}L${X(pts[0].x)},${H-P.b}Z" fill="url(#ga)"/><path d="${d}" fill="none" stroke="#d9302a" stroke-width="2.5" stroke-linejoin="round"/>${pts.length<40?pts.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3" fill="#d9302a"/>`).join(''):''}`}<circle cx="${X(L.x)}" cy="${Y(L.y)}" r="5.5" fill="#d9302a" stroke="var(--card)" stroke-width="2"/>
  <text class="ct" x="${P.l}" y="${H-8}">${fshort(x0)}</text><text class="ct" x="${W-P.r}" y="${H-8}" text-anchor="end">${fshort(x1)}</text>
  <text x="${Math.min(X(L.x),W-P.r-4)}" y="${Math.max(Y(L.y)-12,12)}" text-anchor="end" style="font:700 15px 'Barlow Condensed';fill:var(--ink)">${num(L.y)} ${esc(u)}</text>`}
 function mountCharts(){ros.forEach(r=>r.disconnect());ros=[];document.querySelectorAll('.fig[data-c]').forEach(f=>{const s=f.querySelector('svg'),pts=CH[f.dataset.c]||[];const draw=()=>drawLine(s,pts,f.dataset.u,CH[f.dataset.c+'_o']||{});const ro=new ResizeObserver(draw);ro.observe(f);ros.push(ro)})}
@@ -384,7 +383,7 @@ function render(){
  $('#main').innerHTML={today:vToday,calendar:vCal,program:vProgram,history:vHistory,progress:vProgress,body:vBody}[view]();
  const names=new Set(LIB);S.programs.forEach(p=>p.days.forEach(d=>d.ex.forEach(e=>names.add(e.name))));S.sessions.forEach(s=>s.ex.forEach(e=>names.add(e.name)));
  $('#lib').innerHTML=[...names].sort().map(n=>`<option value="${esc(n)}">`).join('');
- updVol();mountCharts();try{brand()}catch(e){}
+ updVol();mountCharts();
  const bf=$('#bform');if(bf)bf.addEventListener('submit',logBw);
 }
 function updVol(){const el=$('#wkvol');if(!el||!S.active)return;let v=0,n=0;S.active.ex.forEach(e=>e.sets.forEach(s=>{if(s.done){n++;v+=(pnum(s.w)||0)*(pnum(s.r)||0)}}));el.textContent=`${n} sets done · ${num(v)} ${S.unit}`}
@@ -477,12 +476,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
  case'export':{const t=JSON.stringify(S);navigator.clipboard?.writeText(t).then(()=>toast('Backup copied — paste it somewhere safe'),()=>modal(`<h3>Your backup</h3><textarea readonly style="min-height:200px">${esc(t)}</textarea><div class="row end"><button class="primary" data-a="mClose">Close</button></div>`));break}
  case'importDlg':modal(`<h3>Restore from backup</h3><p class="muted small">Paste a backup copied from this app. It replaces everything here.</p><textarea id="imp" style="min-height:160px"></textarea><div class="row end" style="margin-top:12px"><button class="ghost" data-a="mClose">Cancel</button><button class="primary" data-a="doImport">Restore</button></div>`);break;
  case'doImport':try{const r=JSON.parse($('#imp').value);if(!r||!Array.isArray(r.programs)||!Array.isArray(r.sessions))throw 0;S=r;closeM();save();render();toast('Backup restored')}catch(e){toast("That doesn't look like a backup")}break;
- case'reset':ask('Erase every program, workout and bodyweight entry?','Erase all',()=>{S=fresh();S.updated=1;save();render();onboard()});break;
+ case'reset':ask('Erase every program, workout and bodyweight entry?','Erase all',()=>{S=fresh();S.updated=1;save();render()});break;
  case'mYes':{const f=onYes;closeM();f&&f();break}
- case'mClose':closeM();if(!S.onboarded)onboard();break;
+ case'mClose':closeM();break;
  }});
-$('#dlg').addEventListener('click',ev=>{if(ev.target.id==='dlg'&&S.onboarded)closeM()});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('#dlg').hidden&&S.onboarded)closeM();if(ev.key==='Enter'&&ev.target.id==='tw'){ev.preventDefault();document.querySelector('[data-a=twSave]').click()}if(ev.key==='Enter'&&ev.target.id==='newEx'){ev.preventDefault();document.querySelector('[data-a=addEx]').click()}});
+$('#dlg').addEventListener('click',ev=>{if(ev.target.id==='dlg')closeM()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('#dlg').hidden)closeM();if(ev.key==='Enter'&&ev.target.id==='tw'){ev.preventDefault();document.querySelector('[data-a=twSave]').click()}if(ev.key==='Enter'&&ev.target.id==='newEx'){ev.preventDefault();document.querySelector('[data-a=addEx]').click()}});
 function onField(ev){const t=ev.target,f=t.dataset.f;if(!f)return;const i=+t.dataset.i,j=+t.dataset.j,di=+t.dataset.di,ei=+t.dataset.ei,p=prog(),v=t.value;
  switch(f){
  case'w':S.active.ex[i].sets[j].w=v.replace(',','.');updVol();break;
@@ -502,16 +501,7 @@ function onField(ev){const t=ev.target,f=t.dataset.f;if(!f)return;const i=+t.dat
  save()}
 document.addEventListener('input',onField);document.addEventListener('change',onField);
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h)&&h!==view){view=h;render()}});
-function onboard(){ui.newTpl=ui.newTpl&&TPL[ui.newTpl]?ui.newTpl:'Full Body 3x';
- modal(`<h3>Welcome to your training log</h3><p class="muted small">Everything you log stays on this phone.</p>
- <label class="lbl" for="obN">Your first name</label><input id="obN" autocomplete="given-name" value="${esc(S.name||'')}">
- <label class="lbl">Start with a program</label><div class="choice">${[...Object.keys(TPL).filter(k=>k!=='Upper / Lower 5-day'),'Blank'].map(k=>`<button data-a="pickTpl" data-k="${esc(k)}" aria-pressed="${ui.newTpl===k}">${k==='Blank'?'Build my own from scratch':esc(k)}${TPL[k]?` <span class="muted small">· ${TPL[k].length} days</span>`:''}</button>`).join('')}</div>
- <p class="muted small">You can edit every exercise, set and rep range later in Program.</p>
- <div class="row end"><button class="primary" data-a="obGo">Start</button></div>`)}
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a=obGo]');if(!b)return;
- S.name=($('#obN').value||'').trim();const np=mkProg(ui.newTpl==='Blank'?'My program':ui.newTpl,ui.newTpl);S.programs=[np];S.activeProgram=np.id;S.onboarded=1;closeM();save();view=ui.newTpl==='Blank'?'program':'today';location.hash=view;render()});
-function brand(){const el=document.querySelector('.brand');if(el)el.lastChild.textContent=S.name?S.name+"'s Log":'Iron Log'}
-ensureSeed();render();brand();if(!S.onboarded)onboard();
+ensureSeed();render();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
