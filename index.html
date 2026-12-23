@@ -393,15 +393,17 @@ setInterval(()=>{const el=$('#elapsed');if(el&&S.active)el.textContent=hm((Date.
 
 /* ---------- workout logic ---------- */
 function startW(dayId,forDate){let p=prog(),d=p&&p.days.find(x=>x.id===dayId);if(!d)for(const q of S.programs){const f=q.days.find(x=>x.id===dayId);if(f){p=q;d=f}}
- S.active={id:uid(),start:Date.now(),forDate:forDate&&forDate!==today()?forDate:null,programId:d?p.id:null,dayName:d?d.name:'Workout',note:'',ex:d?d.ex.map(t=>mkEx(t.name,{sets:+t.sets||3,reps:t.reps,rest:+t.rest||90,rir:t.rir||''})):[]};
+ S.active={id:uid(),start:Date.now(),forDate:forDate&&forDate!==today()?forDate:null,programId:d?p.id:null,dayName:d?d.name:'Workout',note:'',ex:d?lastOrder(p.id,d.name,d.ex).map(t=>mkEx(t.name,{sets:+t.sets||3,reps:t.reps,rest:+t.rest||90,rir:t.rir||''})):[]};
  save();view='today';location.hash='today';render();window.scrollTo(0,0)}
+// The day's exercises in the order of the last session of that day (moved with ↑ during it); new ones keep their place at the end.
+function lastOrder(pid,name,ex){const s=S.sessions.find(x=>x.programId===pid&&x.dayName===name);if(!s)return ex;const o=(s.order||s.ex.map(e=>e.name)).map(n=>n.toLowerCase()),at=t=>{const i=o.indexOf(t.name.toLowerCase());return i<0?1e9:i};return ex.map((t,i)=>[t,i]).sort((a,b)=>at(a[0])-at(b[0])||a[1]-b[1]).map(a=>a[0])}
 function mkEx(name,t){const last=lastFor(name),sug=suggest(t,last),n=t?t.sets:3;
  return{name,target:t,sets:Array.from({length:n},(_,j)=>({w:sug??(last?(last.sets[j]||last.sets[last.sets.length-1]).w:''),r:'',done:false}))}}
 function finish(){const a=S.active;
  const ex=a.ex.map(e=>({name:e.name,sets:e.sets.filter(s=>s.done&&pnum(s.r)>0).map(s=>({w:pnum(s.w)||0,r:pnum(s.r)}))})).filter(e=>e.sets.length);
  if(!ex.length){ask('No sets are ticked off yet. Discard this workout?','Discard',()=>{S.active=null;stopRest();save();render()});return}
  const prs=[];ex.forEach(e=>{const b=bestE1(e.name),top=e.sets.reduce((m,x)=>e1(x.w,x.r)>e1(m.w,m.r)?x:m);if(b>0&&e1(top.w,top.r)>b+.01)prs.push(`${e.name}: ${num(top.w)} ${S.unit} × ${top.r}`)});
- const ses={id:a.id,date:a.forDate?kd(a.forDate).toISOString():new Date(a.start).toISOString(),programId:a.programId,dayName:a.dayName,dur:Math.round((Date.now()-a.start)/1000),ex,note:a.note||''};
+ const ses={id:a.id,date:a.forDate?kd(a.forDate).toISOString():new Date(a.start).toISOString(),programId:a.programId,dayName:a.dayName,dur:Math.round((Date.now()-a.start)/1000),ex,order:a.ex.map(e=>e.name),note:a.note||''};
  S.sessions.unshift(ses);S.sessions.sort((x,y)=>y.date.localeCompare(x.date));S.active=null;stopRest();save();render();
  modal(`<h3>Workout saved</h3><div class="stats" style="margin:0 0 8px"><div class="stat"><div class="num">${hm(ses.dur)}</div><div class="lab">Duration</div></div><div class="stat"><div class="num">${nsets(ses)}</div><div class="lab">Sets</div></div><div class="stat"><div class="num">${num(vol(ses))}</div><div class="lab">Volume (${S.unit})</div></div></div>
  ${prs.length?`<p><b>New personal records</b></p><ul class="prs">${prs.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}<div class="row end"><button class="primary" data-a="mClose">Done</button></div>`)}
