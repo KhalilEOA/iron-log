@@ -182,8 +182,11 @@ let view=VIEWS.some(v=>v[0]===location.hash.slice(1))?location.hash.slice(1):'to
 /* ---------- storage + sync ---------- */
 let dbDoc=null,syncT=null,inflight=false,again=false;
 const setSync=t=>{$('#sync').textContent={local:'Saved on this phone',saving:'Saving…',synced:'Synced',error:'Sync failed · saved locally'}[t]||''};
-function save(){S.updated=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(dbDoc){setSync('saving');clearTimeout(syncT);syncT=setTimeout(push,900)}}
+function save(){S.updated=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}toTempo();if(dbDoc){setSync('saving');clearTimeout(syncT);syncT=setTimeout(push,900)}}
 async function push(){if(inflight){again=true;return}inflight=true;try{await dbDoc.set({json:JSON.stringify(S),updated:S.updated});setSync('synced')}catch(e){setSync('error')}inflight=false;if(again){again=false;push()}}
+// Tempo (the training diary on the PC, reached over Tailscale) gets the workouts with their sets. The first send carries all of them, later ones the last 60 days. No Tailscale: it fails quietly and tries at the next save.
+const TEMPO='https://kzy.taild0a2c0.ts.net/api/ironlog';let tempoT=null;
+function toTempo(){clearTimeout(tempoT);tempoT=setTimeout(async()=>{try{const since=S.tempoAt?Date.now()-60*864e5:0;const sessions=S.sessions.filter(x=>x.ex&&x.ex.length&&+new Date(x.date)>=since).map(x=>({id:x.id,day:dk(x.date),name:x.dayName||'Workout',dur:x.dur||0,ex:x.ex.map(e=>({name:e.name,sets:e.sets.map(t=>({w:+t.w||0,r:+t.r||0}))}))}));if(!sessions.length)return;const res=await fetch(TEMPO,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({unit:S.unit,sessions})});if(res.ok){S.tempoAt=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}}catch(e){}},1500)}
 const readSnap=s=>{if(!s)return null;if(typeof s.data==='function')return s.data();if(s.data&&typeof s.data==='object')return s.data;if(s.exists===false)return null;return s};
 (async()=>{try{if(!window.claude)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
  const doc=db.collection('data/users/'+id).doc('ironlog');
@@ -505,7 +508,7 @@ function onField(ev){const t=ev.target,f=t.dataset.f;if(!f)return;const i=+t.dat
  save()}
 document.addEventListener('input',onField);document.addEventListener('change',onField);
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h)&&h!==view){view=h;render()}});
-ensureSeed();render();
+ensureSeed();render();toTempo();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 // Always look for a newer version when the app opens or comes back to the screen; reload once when one takes over.
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{}))}
